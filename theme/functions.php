@@ -75,13 +75,19 @@ add_filter('plura_wp_breadcrumbs', function( array $crumbs, WP_Post|WP_Term|null
     $page  = (int) plura_wpml_id(id: RG_PAGE_EXHIBITIONS_ID, default: false);
     $group = [ $page ];
 
-    $date = $is_exhibition ? DateTime::createFromFormat('d/m/Y', (string) get_field('rg_exhibition_date_start', plura_wpml_id(id: $object->ID))) : false;
+    // Single exhibition: add its year archive. Skipped if the start date is empty.
+    if( $is_exhibition ) {
 
-    if( $date ) {
+        $date = DateTime::createFromFormat('d/m/Y', (string) get_field('rg_exhibition_date_start', plura_wpml_id(id: $object->ID)));
 
-        $link = rg_exhibitions_year_link(link: get_permalink($page), year: $date->format('Y'));
+        if( $date ) {
 
-        $group[] = ['name' => $date->format('Y'), 'link' => $link, 'obj' => $link];
+            $year = $date->format('Y');
+            $link = rg_exhibitions_year_link(link: get_permalink($page), year: $year);
+
+            $group[] = ['name' => $year, 'link' => $link, 'obj' => $link];
+
+        }
 
     }
 
