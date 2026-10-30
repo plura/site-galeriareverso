@@ -38,40 +38,54 @@ add_action( 'wp_enqueue_scripts', 'rg_theme_enqueue_styles' );
 
 
 
-add_filter('plura_wp_breadcrumbs', function( ?array $crumbs, $object, ?string $context) {
+/**
+ * Artists get the Artists page as parent; exhibitions and the exhibitions year archive get the
+ * Exhibitions page, plus the exhibition's year archive on single exhibitions.
+ * IDs are cast to int: plura_wp_breadcrumbs() treats string crumbs as plain labels.
+ *
+ * @param array                $crumbs  Breadcrumb groups built by the plugin.
+ * @param WP_Post|WP_Term|null $object  Object the breadcrumbs are for.
+ * @param string|null          $context Caller's context.
+ *
+ * @return array Breadcrumb groups.
+ */
+add_filter('plura_wp_breadcrumbs', function( array $crumbs, WP_Post|WP_Term|null $object, ?string $context ): array {
 
-    global $wp_query;
+    if( !$object instanceof WP_Post ) {
 
-    if( is_singular('rg_artist') ) {
-
-        $crumbs = [ 
-            [
-                plura_wp_breadcrumb( RG_PAGE_ARTISTS_ID ) 
-            ]
-        ];
-
-    } else if( ( is_page() && plura_wpml_id() === RG_PAGE_EXHIBITIONS_ID && $wp_query->get('rg_exhibition_year') ) || is_singular('rg_exhibition') ) {
-                
-         $crumbs_group = [ plura_wp_breadcrumb( RG_PAGE_EXHIBITIONS_ID ) ];
-
-        if( is_singular('rg_exhibition') ) {
-
-        	$date = DateTime::createFromFormat('d/m/Y', get_field('rg_exhibition_date_start', plura_wpml_id() ) );
-
-        	$link = preg_replace('/(.+)\/(\?[^\/]+)?$/', '${1}/' . $date->format('Y') . '/${2}', get_permalink( plura_wpml_id( RG_PAGE_EXHIBITIONS_ID, false ) ) );
-
-        	$crumbs_group[] = [
-        		'obj' => $link,
-        		'name' => $date->format('Y')
-        	];
-
-        }
-        
-        $crumbs = [ $crumbs_group ];
+        return $crumbs;
 
     }
 
-    return $crumbs;
+    if( $object->post_type === 'rg_artist' ) {
+
+        return [ [ (int) plura_wpml_id(id: RG_PAGE_ARTISTS_ID, default: false) ] ];
+
+    }
+
+    $is_exhibition = $object->post_type === 'rg_exhibition';
+    $is_year_page  = (int) plura_wpml_id(id: $object->ID) === RG_PAGE_EXHIBITIONS_ID && get_query_var('rg_exhibition_year');
+
+    if( !$is_exhibition && !$is_year_page ) {
+
+        return $crumbs;
+
+    }
+
+    $page  = (int) plura_wpml_id(id: RG_PAGE_EXHIBITIONS_ID, default: false);
+    $group = [ $page ];
+
+    $date = $is_exhibition ? DateTime::createFromFormat('d/m/Y', (string) get_field('rg_exhibition_date_start', plura_wpml_id(id: $object->ID))) : false;
+
+    if( $date ) {
+
+        $link = rg_exhibitions_year_link(link: get_permalink($page), year: $date->format('Y'));
+
+        $group[] = ['name' => $date->format('Y'), 'link' => $link, 'obj' => $link];
+
+    }
+
+    return [ $group ];
 
 }, 10, 3 );
 

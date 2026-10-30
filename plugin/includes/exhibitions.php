@@ -102,28 +102,35 @@ function rg2_exhibitions_archive( array|int $exclude = [], array|int $terms = []
 
 
 
-//get all different years with exhibitions 
+/**
+ * Builds an exhibitions year archive URL from the archive page's permalink.
+ * The year goes before any query string (e.g. ?lang=pt-pt added by WPML), not after it.
+ *
+ * @param string     $link Permalink of the exhibitions archive page.
+ * @param int|string $year Year to link to.
+ *
+ * @return string Year archive URL, e.g. https://site/historico/2024/?lang=pt-pt.
+ */
+function rg_exhibitions_year_link( string $link, int|string $year ): string {
+
+	[$path, $query] = array_pad( explode( '?', $link, 2 ), 2, null );
+
+	return trailingslashit( $path ) . $year . '/' . ( $query !== null ? "?{$query}" : '' );
+
+}
+
+
+//get all different years with exhibitions
 //https://wordpress.stackexchange.com/a/112120
 function rg2_exhibitions_years_grid(array $exclude = [], string $link = '' ) :string {
 
 	global $wpdb;
-
-	$query_vars = '';
 
 	if( empty( $link ) ) {
 
 		$link = get_permalink( get_the_ID() );
 
 	}
-
-	// Extract query string from link (e.g. ?lang=pt-pt added by WPML)
-	// so the year segment is inserted before it, not after
-	if( ($qpos = strpos($link, '?')) !== false ) {
-		$query_vars = substr($link, $qpos);
-		$link       = substr($link, 0, $qpos);
-	}
-
-	$link = trailingslashit( $link );
 
 	// Build optional exclude clause (by taxonomy term IDs)
 	$exclude_clause = '';
@@ -184,7 +191,7 @@ function rg2_exhibitions_years_grid(array $exclude = [], string $link = '' ) :st
 
 		$html[] = plura_wp_link(
 			html: implode("\n", $html_year),
-			target: $link . $row->year . '/' . $query_vars,
+			target: rg_exhibitions_year_link(link: $link, year: $row->year),
 			title: $row->year,
 			atts: [
 				'class' => 'rg-exhibitions-year',
