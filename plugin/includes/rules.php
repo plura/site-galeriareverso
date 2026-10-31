@@ -1,8 +1,11 @@
 <?php
 
 /**
- * Exhibitions year archive URLs: /exhibitions/2024/ shows the exhibitions page with rg_exhibition_year=2024.
- * The rewrite rules flush themselves once whenever they change (see wp_loaded below).
+ * All of the site's custom rewrite rules. They flush themselves once whenever they change (see wp_loaded below).
+ * Loaded in wp-admin too, so a flush from there (e.g. saving Settings → Permalinks) keeps them.
+ *
+ * - Objects: /objects/123/ (links built by the post_type_link filter in objects.php).
+ * - Exhibitions year archive: /exhibitions/2024/ shows the exhibitions page with rg_exhibition_year=2024.
  *
  * https://halfelf.org/2017/when-a-page-is-an-endpoint/
  * https://second-cup-of-coffee.com/creating-a-rewrite-rule-in-wordpress/
@@ -51,13 +54,31 @@ function rg_exhibitions_year_pages(): array {
 
 
 /**
- * Rewrite rules for the year archive, one per page slug.
+ * Builds an exhibitions year archive URL from the archive page's permalink.
+ * The year goes before any query string (e.g. ?lang=pt-pt added by WPML), not after it.
+ *
+ * @param string     $link Permalink of the exhibitions archive page.
+ * @param int|string $year Year to link to.
+ *
+ * @return string Year archive URL, e.g. https://site/exposicoes/2024/?lang=pt-pt.
+ */
+function rg_exhibitions_year_link( string $link, int|string $year ): string {
+
+	[$path, $query] = array_pad( explode( '?', $link, 2 ), 2, null );
+
+	return trailingslashit( $path ) . $year . '/' . ( $query !== null ? "?{$query}" : '' );
+
+}
+
+
+/**
+ * The site's rewrite rules.
  *
  * @return array<string, string> Regex => query, as passed to add_rewrite_rule().
  */
-function rg_exhibitions_year_rewrite_rules(): array {
+function rg_rewrite_rules(): array {
 
-	$rules = [];
+	$rules = [ '^objects/([0-9]+)/?$' => 'index.php?post_type=rg_object&p=$matches[1]' ];
 
 	foreach( rg_exhibitions_year_pages() as $page ) {
 
@@ -72,7 +93,7 @@ function rg_exhibitions_year_rewrite_rules(): array {
 
 add_action('init', function() {
 
-	foreach( rg_exhibitions_year_rewrite_rules() as $regex => $query ) {
+	foreach( rg_rewrite_rules() as $regex => $query ) {
 
 		add_rewrite_rule( $regex, $query, 'top' );
 
@@ -85,7 +106,7 @@ add_action('init', function() {
 // Runs on wp_loaded so every plugin's init rules are registered before the flush.
 add_action('wp_loaded', function() {
 
-	$hash = md5( serialize( rg_exhibitions_year_rewrite_rules() ) );
+	$hash = md5( serialize( rg_rewrite_rules() ) );
 
 	if( get_option( 'rg_rewrite_rules_hash' ) !== $hash ) {
 

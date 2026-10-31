@@ -2,27 +2,14 @@
 
 
 
-//change permalink structure - /objects/postID
+// Custom permalink structure for rg_object: /objects/123 (rewrite rule in rules.php)
 //https://wordpress.stackexchange.com/a/158224
-
-
-
-// Custom permalink structure for rg_object: /objects/123
 add_filter('post_type_link', function( string $link, WP_Post $post ) {
 	if ( $post->post_type === 'rg_object' ) {
 		return home_url( 'objects/' . $post->ID . '/' );
 	}
 	return $link;
 }, 10, 2);
-
-// Add rewrite rule to map /objects/123 to the rg_object post
-add_action( 'init', function() {
-	add_rewrite_rule(
-		'^objects/([0-9]+)/?$',
-		'index.php?post_type=rg_object&p=$matches[1]',
-		'top'
-	);
-});
 
 
 //change object title
@@ -123,7 +110,7 @@ add_shortcode('rg2-objects', function ($args) {
 	$link = in_array((int) $atts['link'], [-1, 0, 1], true) ? (int) $atts['link'] : 0;
 
 	// Normalize rand
-	$rand = filter_var($atts['rand'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+	$rand = filter_var($atts['rand'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false;
 
 	$args = [
 		'type'    => 'rg_object',
@@ -185,7 +172,7 @@ add_filter('plura_wp_posts_query', function (array $query_params, array $args) {
 		if (!empty($args['params']['artist'])) {
 			$meta[] = [
 				'key'     => 'rg_object_artist',
-				'value'   => plura_wpml_id($args['params']['artist']),
+				'value'   => plura_wpml_id(id: $args['params']['artist']),
 				'compare' => '='
 			];
 		}
@@ -288,7 +275,7 @@ add_filter( 'plura_wp_post_featured_image', function( $html, $post, $size, $atts
 		$gallery = get_field('rg_object_images', $post->ID);
 
 		if (is_array($gallery) && !empty($gallery[0]['ID'])) {
-			return plura_wp_image( $gallery[0]['ID'], $size, $atts );
+			return plura_wp_image(attachment: $gallery[0]['ID'], size: $size, atts: $atts);
 		}
 
 	}

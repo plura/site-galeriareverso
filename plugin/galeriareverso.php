@@ -10,19 +10,21 @@
 add_action('plugins_loaded', function () {
 	if (!function_exists('plura_includes')) {
 		add_action('admin_notices', function () {
-			echo '<div class="notice notice-error"><p><strong>My Plugin:</strong> The <code>Plura</code> plugin must be active for this plugin to work properly.</p></div>';
+			echo '<div class="notice notice-error"><p><strong>Galeria Reverso:</strong> The <code>Plura</code> plugin must be active for this plugin to work properly.</p></div>';
 		});
 		return;
 	}
 
-	plura_includes([
+	plura_includes(modules: [
 		'includes/common',
 		'includes/artists',
 		'includes/exhibitions',
 		'includes/objects',
 		'includes/publications',
-		'includes/rules',
-	], __DIR__);
+	], dir: __DIR__);
+
+	// Also in wp-admin: a rewrite flush from there must include the site's rules, or they're lost.
+	plura_includes(modules: ['includes/rules'], dir: __DIR__, admin: true);
 });
 
 
@@ -68,14 +70,6 @@ function rg_styles_and_scripts()
 	];
 
 	plura_wp_enqueue(scripts: $scripts, admin: false);
-
-	$data = [];
-
-	if (isset($REWRITE_RULES)) {
-		$data['rewrite_rules'] = $REWRITE_RULES;
-	}
-
-	wp_localize_script('rg-core', 'rg', $data);
 }
 
 add_action('wp_enqueue_scripts', 'rg_styles_and_scripts', 100);
