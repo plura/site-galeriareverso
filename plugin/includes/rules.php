@@ -34,19 +34,24 @@ function rg_exhibitions_year_pages(): array {
 		return $pages;
 	}
 
-	if( !plura_wpml() ) {
+	// WPML filters, not Plura helpers: this file also runs in wp-admin, where the Plura plugin
+	// doesn't load its modules. Without WPML the filters return their default (null).
+	$languages = apply_filters( 'wpml_active_languages', null, ['skip_missing' => 0] );
+
+	if( empty( $languages ) ) {
 		return $pages = [ get_page_uri( $id ) ];
 	}
 
-	$languages = apply_filters( 'wpml_active_languages', null, ['skip_missing' => 0] ) ?: [];
-
 	foreach( array_keys( $languages ) as $lang ) {
 
-		if( $path = get_page_uri( plura_wpml_id(id: $id, default: $lang) ) ) {
+		if( $path = get_page_uri( (int) apply_filters( 'wpml_object_id', $id, 'page', true, $lang ) ) ) {
 			$pages[ $lang ] = $path;
 		}
 
 	}
+
+	// Same order in admin and front end, so the rules' hash doesn't flip and flush on every request.
+	ksort( $pages );
 
 	return $pages;
 
