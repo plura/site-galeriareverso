@@ -10,16 +10,42 @@
 
 
 /**
- * Slugs of the exhibitions archive page, one per language.
+ * Paths of the exhibitions archive page, one per language, read from the page ID the theme passes
+ * through the 'rg_exhibitions_page_id' filter. Renaming the page needs no code change: the new
+ * paths change the rules' hash, which triggers the flush below.
  *
- * @return array<string, string> Language code => page slug.
+ * @return array<string, string> Language code => page path; empty when no page ID is set.
  */
 function rg_exhibitions_year_pages(): array {
 
-	return [
-		'en'    => 'exhibitions',
-		'pt-pt' => 'exposicoes',
-	];
+	static $pages = null;
+
+	if( $pages !== null ) {
+		return $pages;
+	}
+
+	$pages = [];
+	$id    = (int) apply_filters( 'rg_exhibitions_page_id', 0 );
+
+	if( !$id ) {
+		return $pages;
+	}
+
+	if( !plura_wpml() ) {
+		return $pages = [ get_page_uri( $id ) ];
+	}
+
+	$languages = apply_filters( 'wpml_active_languages', null, ['skip_missing' => 0] ) ?: [];
+
+	foreach( array_keys( $languages ) as $lang ) {
+
+		if( $path = get_page_uri( plura_wpml_id(id: $id, default: $lang) ) ) {
+			$pages[ $lang ] = $path;
+		}
+
+	}
+
+	return $pages;
 
 }
 

@@ -38,6 +38,11 @@ add_action( 'wp_enqueue_scripts', 'rg_theme_enqueue_styles' );
 
 
 
+// Exhibitions year archive URLs (/exhibitions/2026/) are built from this page's slug in each language.
+add_filter('rg_exhibitions_page_id', fn() => RG_PAGE_EXHIBITIONS_ID);
+
+
+
 /**
  * Artists get the Artists page as parent; exhibitions and the exhibitions year archive get the
  * Exhibitions page, plus the exhibition's year archive on single exhibitions.
