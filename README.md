@@ -6,7 +6,8 @@ Custom WordPress theme and plugin for [Galeria Reverso](https://galeriareverso.c
 
 ```
 plugin/
-  includes/             — CPT definitions, shortcodes, REST endpoints
+  includes/             — per-CPT shortcodes and filters, REST endpoints
+    rules.php           — all rewrite rules (auto-flushed when they change)
 
 theme/
   functions.php         — enqueue scripts/styles, load components
@@ -20,6 +21,8 @@ theme/
       assets/
         css/            — Component styles and CSS vars
         js/             — init.js (Swiper setup, GSAP), shop.js (nested shop slider)
+  sliders/
+    slider1/            — video slider component, not in use yet
 
 template/               — CF7 contact form HTML templates
 ```
@@ -29,9 +32,9 @@ template/               — CF7 contact form HTML templates
 Files are deployed via FTP directly to the server. There is no local WordPress installation.
 
 - `plugin/` → `public_html/v2/wp-content/plugins/galeriareverso/`
-- `theme/` → `public_html/v2/wp-content/themes/Divi-child/`
+- `theme/` → `public_html/v2/wp-content/themes/galeriareverso/`
 
-SFTP config (`.vscode/sftp.json`) is gitignored — credentials are not stored in this repo.
+SFTP config (`.vscode/sftp.json`) is gitignored; copy `.vscode/sftp.json.example` and fill in the credentials.
 
 ## Dependencies
 

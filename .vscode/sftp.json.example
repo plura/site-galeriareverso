@@ -14,7 +14,14 @@
         "secure": true,
         "secureOptions": {
             "rejectUnauthorized": false
-        }
+        },
+        "ignore": [
+            ".gitkeep",
+            ".git",
+            ".gitignore",
+            ".claude",
+            "*.code-workspace"
+        ]
     },
     {
         "name": "Theme",
@@ -31,6 +38,13 @@
         "secure": true,
         "secureOptions": {
             "rejectUnauthorized": false
-        }
+        },
+        "ignore": [
+            ".gitkeep",
+            ".git",
+            ".gitignore",
+            ".claude",
+            "*.code-workspace"
+        ]
     }
 ]
