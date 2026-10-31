@@ -1,117 +1,112 @@
 <?php
 
-// ===========================================================
-// 🔁 Flush rewrite rules once after changes to custom rewrites
-// ===========================================================
-// This forces WordPress to refresh its internal rewrite rules,
-// which is necessary after adding new `add_rewrite_rule()` entries.
-//
-// Use this ONLY once after making changes to custom permalinks
-// or rewrite logic, then comment it out or remove it entirely.
-//
-// ❗ Leaving this active on every page load is a performance risk.
-//
-/* flush_rewrite_rules(); // ← Comment or remove after first load
-
-add_action('init', function() {
-
-	flush_rewrite_rules();
-
-});
+/**
+ * Exhibitions year archive URLs: /historico/2024/ shows the exhibitions page with rg_exhibition_year=2024.
+ * The rewrite rules flush themselves once whenever they change (see wp_loaded below).
+ *
+ * https://halfelf.org/2017/when-a-page-is-an-endpoint/
+ * https://second-cup-of-coffee.com/creating-a-rewrite-rule-in-wordpress/
  */
 
-function rg_get_rewrite_rules() {
 
-	return 	[
-		[
-			'page' => [
-				'en' => 'past-exhibitions',
-				//'pt-pt' => 'exposicoes'
-				'pt-pt' => 'historico'
-			],
-			'regex' => "/%s\/([0-9]+)\/?/",
-			'var' => 'rg_exhibition_year'
-		]
+/**
+ * Slugs of the exhibitions archive page, one per language.
+ *
+ * @return array<string, string> Language code => page slug.
+ */
+function rg_exhibitions_year_pages(): array {
+
+	return [
+		'en'    => 'past-exhibitions',
+		//'pt-pt' => 'exposicoes'
+		'pt-pt' => 'historico',
 	];
 
 }
 
 
+/**
+ * Rewrite rules for the year archive, one per page slug.
+ *
+ * @return array<string, string> Regex => query, as passed to add_rewrite_rule().
+ */
+function rg_exhibitions_year_rewrite_rules(): array {
 
-//https://halfelf.org/2017/when-a-page-is-an-endpoint/
-//https://second-cup-of-coffee.com/creating-a-rewrite-rule-in-wordpress/
-add_action( 'init', 'rg_rewrite_rules');
+	$rules = [];
 
-function rg_rewrite_rules() {
+	foreach( rg_exhibitions_year_pages() as $page ) {
 
-	foreach ( rg_get_rewrite_rules() as $rule ) {
+		$rules["^{$page}/([0-9]+)/?$"] = "index.php?pagename={$page}&rg_exhibition_year=\$matches[1]";
 
-		// Ensure it's an array and has required keys
-		if ( !is_array( $rule ) || !isset( $rule['page'], $rule['var'] ) ) {
-			continue;
-		}
-
-		$pages = is_array( $rule['page'] ) ? $rule['page'] : [ $rule['page'] ];
-
-		foreach ( $pages as $page ) {
-
-			add_rewrite_rule(
-				"^" . $page . "/([0-9]+)/?",
-				'index.php?pagename=' . $page . '&' . $rule['var'] . '=$matches[1]',
-				'top'
-			);
-
-		}
 	}
-}
 
-
-function rg_query_vars( $query_vars ) {
-
-    foreach( rg_get_rewrite_rules() as $rule ) {
-
-        $query_vars[] = $rule['var'];
-
-    }
-
-    return $query_vars;
+	return $rules;
 
 }
 
-add_filter( 'query_vars', 'rg_query_vars' );
+
+add_action('init', function() {
+
+	foreach( rg_exhibitions_year_rewrite_rules() as $regex => $query ) {
+
+		add_rewrite_rule( $regex, $query, 'top' );
+
+	}
+
+});
 
 
+// Flushes once whenever the rules change, replacing the flush_rewrite_rules() call toggled by hand.
+// Runs on wp_loaded so every plugin's init rules are registered before the flush.
+add_action('wp_loaded', function() {
 
-// Filter to handle rewrite rules in WPML Switcher
-// https://barebones.dev/articles/wpml-hide-or-rewrite-language-urls-in-language-switcher-and-hreflang-tags/
-add_filter('wpml_head_langs', 'rg_wpml_lang_switcher_rewrite_fix');
+	$hash = md5( serialize( rg_exhibitions_year_rewrite_rules() ) );
 
-add_filter('icl_ls_languages', 'rg_wpml_lang_switcher_rewrite_fix'); 
+	if( get_option( 'rg_rewrite_rules_hash' ) !== $hash ) {
 
-     
+		flush_rewrite_rules( false ); // Soft flush: rebuilds the rules option, leaves .htaccess alone.
+
+		update_option( 'rg_rewrite_rules_hash', $hash );
+
+	}
+
+});
+
+
+add_filter('query_vars', function( array $vars ): array {
+
+	$vars[] = 'rg_exhibition_year';
+
+	return $vars;
+
+});
+
+
+/**
+ * Keeps the year on the other languages' URLs in the WPML language switcher and hreflang tags.
+ * https://barebones.dev/articles/wpml-hide-or-rewrite-language-urls-in-language-switcher-and-hreflang-tags/
+ *
+ * @param array $languages WPML languages keyed by language code, each with a 'url'.
+ *
+ * @return array Languages with the year added to the archive URLs.
+ */
 function rg_wpml_lang_switcher_rewrite_fix( $languages ) {
 
-	global $wp;
+	$year  = get_query_var( 'rg_exhibition_year' );
+	$pages = rg_exhibitions_year_pages();
 
-	if( !empty( rg_get_rewrite_rules() ) ) {
+	// The var also works as ?rg_exhibition_year=, so make sure this is the archive page itself.
+	if( !$year || !is_array( $languages ) || !is_page( array_values( $pages ) ) ) {
 
-		foreach( rg_get_rewrite_rules() as $rule ) {
+		return $languages;
 
-			$pages = array_map( fn($value) => $value, $rule['page'], array_keys( $rule['page'] ) );
+	}
 
-			$regex = sprintf( $rule['regex'], "(" . implode("|", $pages) . ")" );
+	foreach( array_keys( $pages ) as $lang ) {
 
-			foreach( $rule['page'] as $lang => $page ) {
+		if( isset( $languages[ $lang ]['url'] ) ) {
 
-				$matches = [];
-
-				if( isset( $languages[ $lang ] ) && preg_match( $regex, home_url( $wp->request ), $matches ) ) {
-
-					$languages[ $lang ]['url'] = preg_replace('/\/(\?[^\/]+)?$/', "/$matches[2]/$1", $languages[ $lang ]['url'] );
-					
-				}		
-
-			}
+			$languages[ $lang ]['url'] = rg_exhibitions_year_link( link: $languages[ $lang ]['url'], year: $year );
 
 		}
 
@@ -120,3 +115,6 @@ function rg_wpml_lang_switcher_rewrite_fix( $languages ) {
 	return $languages;
 
 }
+
+add_filter('wpml_head_langs', 'rg_wpml_lang_switcher_rewrite_fix');
+add_filter('icl_ls_languages', 'rg_wpml_lang_switcher_rewrite_fix');
