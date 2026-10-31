@@ -59,19 +59,7 @@ add_filter('plura_wp_post', function( array $entry, WP_Post $post, ?string $cont
 
 	if( get_post_type( $post ) === 'rg_artist' ) {
 
-		$a = [];
-
-		foreach ( ['featured-image', 'title'] as $key) {
-
-			if( array_key_exists( $key, $entry ) ) {
-
-				$a[] = $entry[ $key ];
-
-			}
-
-		}
-
-		return $a;
+		return array_intersect_key( $entry, array_flip(['featured-image', 'title']) );
 
 	}
 

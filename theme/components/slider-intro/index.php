@@ -60,21 +60,11 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 			}
 
 			// Exhibition / page slides: featured image, linked title, optional datetime
-			foreach(['featured-image', 'title'] as $key) {
+			$a = array_intersect_key($original, array_flip(['featured-image', 'title']));
 
-				if( array_key_exists($key, $original) ) {
+			if( isset( $a['title'] ) ) {
 
-					if( $key === 'title' ) {
-
-						$a[$key] = plura_wp_link(html: $original[$key], target: $post);
-
-					} else {
-
-						$a[$key] = $original[$key];
-
-					}
-
-				}
+				$a['title'] = plura_wp_link(html: $a['title'], target: $post);
 
 			}
 
@@ -87,15 +77,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 		} else {
 
 			// Thumbs context: featured image only
-			foreach(['featured-image'] as $key) {
-
-				if( array_key_exists($key, $original) ) {
-
-					$a[$key] = $original[$key];
-
-				}
-
-			}
+			$a = array_intersect_key($original, array_flip(['featured-image']));
 
 		}
 

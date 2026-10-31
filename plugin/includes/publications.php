@@ -21,17 +21,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 
 	if (get_post_type($post) === 'rg_publication') {
 
-		$a = [];
-
-		foreach(['featured-image', 'title'] as $k) {
-
-			if( array_key_exists($k, $entry) ) {
-
-				$a[ $k ] = $entry[$k];
-
-			}
-
-		}
+		$a = array_intersect_key($entry, array_flip(['featured-image', 'title']));
 
 		if( $context === "publications-more") {
 

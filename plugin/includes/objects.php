@@ -91,11 +91,11 @@ add_shortcode('rg2-objects', function ($args) {
 			$exclude[] = get_the_ID();
 		}
 	} else {
-		$exclude = array_filter(array_map('intval', is_array($atts['exclude']) ? $atts['exclude'] : explode(',', $atts['exclude'])));
+		$exclude = rg_ids($atts['exclude']);
 	}
 
 	// Normalize ids
-	$ids = array_filter(array_map('intval', is_array($atts['ids']) ? $atts['ids'] : explode(',', $atts['ids'])));
+	$ids = rg_ids($atts['ids']);
 
 	// Normalize shop
 	$is_shop = (bool) preg_match('/^(1|true)$/i', (string)$atts['shop']);
@@ -153,10 +153,7 @@ add_shortcode('rg-gallery', function( $args ) {
 		'ids' => [],
 	], $args );
 
-	// Normalize ids
-	$ids = array_filter(array_map('intval', is_array($atts['ids']) ? $atts['ids'] : explode(',', $atts['ids'])));
-
-	return plura_wp_posts(ids: $ids, type: 'rg_object', context: 'exhibition', class: 'rg-masonry');
+	return plura_wp_posts(ids: rg_ids($atts['ids']), type: 'rg_object', context: 'exhibition', class: 'rg-masonry');
 
 
 });
@@ -203,18 +200,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 
 	if (get_post_type($post) === 'rg_object') {
 
-		$a = [];
-
-		foreach(['featured-image', 'title'] as $key) {
-
-			if( array_key_exists($key, $entry) ) {
-
-				$a[$key] = $entry[$key];
-
-			}
-
-		}
-
+		$a = array_intersect_key($entry, array_flip(['featured-image', 'title']));
 
 		$meta = [];
 

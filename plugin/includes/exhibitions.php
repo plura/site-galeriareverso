@@ -13,7 +13,7 @@ add_shortcode('rg2-exhibitions', function( $args ) {
 		$context = trim((string)$atts['context']) ?: null;
 
 		// Normalize terms
-		$terms = array_filter(array_map('intval', is_array($atts['terms']) ? $atts['terms'] : explode(',', $atts['terms'])));
+		$terms = rg_ids($atts['terms']);
 
 		$args = [
 			'context' => $context,
@@ -37,10 +37,7 @@ add_shortcode('rg2-exhibitions-archive', function( $args ) {
 		'exclude' => [],
 	], $args);
 
-	// Normalize exclude params/ids
-	$exclude = array_filter(array_map('intval', is_array($atts['exclude']) ? $atts['exclude'] : explode(',', $atts['exclude'])));
-
-	return rg2_exhibitions_archive( exclude: $exclude );
+	return rg2_exhibitions_archive( exclude: rg_ids($atts['exclude']) );
 
 });
 
@@ -250,19 +247,8 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 
 	if (get_post_type($post) === 'rg_exhibition') {
 
-		$a = [];
+		return array_intersect_key($entry, array_flip(['featured-image', 'title']));
 
-		foreach(['featured-image', 'title'] as $key) {
-
-			if( array_key_exists($key, $entry) ) {
-
-				$a[$key] = $entry[$key];
-
-			}
-
-		}
-
-		return $a;
 	}
 
 	return $entry;

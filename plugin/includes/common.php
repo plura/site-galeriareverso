@@ -38,9 +38,18 @@ add_shortcode('rg-post-meta', function( $args ) {
 
 
 
+/**
+ * Turns a shortcode ID list ("12, 34") into integers. Empty and non-numeric values are dropped.
+ *
+ * @param array|string|int $value Comma-separated IDs, an array of IDs, or a single ID.
+ *
+ * @return int[] The IDs.
+ */
+function rg_ids( array|string|int $value ): array {
 
+	return array_filter( array_map( 'intval', is_array( $value ) ? $value : explode( ',', (string) $value ) ) );
 
-
+}
 
 
 
