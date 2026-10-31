@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Exhibitions year archive URLs: /historico/2024/ shows the exhibitions page with rg_exhibition_year=2024.
+ * Exhibitions year archive URLs: /exhibitions/2024/ shows the exhibitions page with rg_exhibition_year=2024.
  * The rewrite rules flush themselves once whenever they change (see wp_loaded below).
  *
  * https://halfelf.org/2017/when-a-page-is-an-endpoint/
@@ -17,9 +17,8 @@
 function rg_exhibitions_year_pages(): array {
 
 	return [
-		'en'    => 'past-exhibitions',
-		//'pt-pt' => 'exposicoes'
-		'pt-pt' => 'historico',
+		'en'    => 'exhibitions',
+		'pt-pt' => 'exposicoes',
 	];
 
 }

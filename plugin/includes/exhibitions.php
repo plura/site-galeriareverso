@@ -109,7 +109,7 @@ function rg2_exhibitions_archive( array|int $exclude = [], array|int $terms = []
  * @param string     $link Permalink of the exhibitions archive page.
  * @param int|string $year Year to link to.
  *
- * @return string Year archive URL, e.g. https://site/historico/2024/?lang=pt-pt.
+ * @return string Year archive URL, e.g. https://site/exposicoes/2024/?lang=pt-pt.
  */
 function rg_exhibitions_year_link( string $link, int|string $year ): string {
 
@@ -178,6 +178,11 @@ function rg2_exhibitions_years_grid(array $exclude = [], string $link = '' ) :st
 	$html = [];
 
 	foreach( $rows as $row ) {
+
+		// YEAR() is NULL for exhibitions with an empty or invalid start date.
+		if( !$row->year ) {
+			continue;
+		}
 
 		$html_year = [];
 
