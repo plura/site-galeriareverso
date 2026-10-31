@@ -14,8 +14,8 @@ add_shortcode('rg-post-meta', function( $args ) {
 
 	$post_id = is_numeric($atts['id']) ? (int) $atts['id'] : get_the_ID();
 
-	// Infer type from post type if not provided
-	if ( !$atts['type'] && is_singular() ) {
+	// Infer type from the post if not provided
+	if ( !$atts['type'] && $post_id ) {
 		$atts['type'] = get_post_type( $post_id );
 	}
 
@@ -50,7 +50,7 @@ function rg_fancybox_trigger(): string {
 
 	$atts2 = ['class' => 'rg-fancybox-trigger fa-b'];
 
-	return sprintf('<div %s><div %s></div></div>', plura_attributes($atts1), plura_attributes($atts2));
+	return sprintf('<div %s><div %s></div></div>', plura_attributes(atts: $atts1), plura_attributes(atts: $atts2));
 
 }
 

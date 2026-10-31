@@ -92,7 +92,7 @@ add_filter('plura_wp_post', function( array $entry, WP_Post $post, ?string $cont
  * @return string HTML link or empty string if not found.
  */
 function rg2_artists_bio( int $artistID ): string {
-	$bio = get_field('artist_bio', plura_wpml_id( $artistID ) );
+	$bio = get_field('artist_bio', plura_wpml_id(id: $artistID) );
 
 	if ( is_array($bio) && !empty($bio['url']) ) {
 		$atts = ['class' => 'rg-artist-bio', 'title' => __('Biography', 'rg')];
@@ -153,7 +153,7 @@ function rg2_artist_exhibitions( int $artistID ):string {
 			'data-label' => __('Exhibitions', 'rg'),
 		];
 
-		return sprintf('<div %s>%s</div>', plura_attributes( $atts ), implode('', $html) );
+		return sprintf('<div %s>%s</div>', plura_attributes(atts: $atts), implode('', $html) );
 
 	}
 

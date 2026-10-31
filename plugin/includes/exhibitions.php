@@ -26,6 +26,8 @@ add_shortcode('rg2-exhibitions', function( $args ) {
 
 	}
 
+	return '';
+
 });
 
 
@@ -33,52 +35,28 @@ add_shortcode('rg2-exhibitions-archive', function( $args ) {
 
 	$atts = shortcode_atts([
 		'exclude' => [],
-		'terms' => [],
-		'test' => false
 	], $args);
 
 	// Normalize exclude params/ids
 	$exclude = array_filter(array_map('intval', is_array($atts['exclude']) ? $atts['exclude'] : explode(',', $atts['exclude'])));
-	
-	// Normalize terms params/ids
-	$terms = array_filter(array_map('intval', is_array($atts['terms']) ? $atts['terms'] : explode(',', $atts['terms'])));	
 
-	$atts = [
-		'exclude' => $exclude,
-		'terms' => $terms
-	];
-
-	return rg2_exhibitions_archive( ...$atts );
+	return rg2_exhibitions_archive( exclude: $exclude );
 
 });
 
 
 
-//https://developer.wordpress.org/reference/functions/add_query_arg/
-//https://wordpress.stackexchange.com/questions/51444/add-extra-parameters-after-permalink
-function rg2_exhibitions_archive( array|int $exclude = [], array|int $terms = [], bool $test = false ) {
-
-	global $wp_query;
+/**
+ * Exhibitions archive: the year's exhibitions on a year URL (/exhibitions/2026/), the years grid otherwise.
+ * https://wordpress.stackexchange.com/questions/51444/add-extra-parameters-after-permalink
+ *
+ * @param array|int $exclude Exhibition category term IDs to leave out.
+ *
+ * @return string Archive HTML.
+ */
+function rg2_exhibitions_archive( array|int $exclude = [] ): string {
 
 	$link = get_permalink( get_the_ID() );
-
-	if( $test ) {
-
-		$test_values = [];
-		
-		foreach(['rg_exhibition_year', 'lang', 'test'] as $query_param) {
-
-			if( $wp_query->get($query_param) ) {
-				
-				$test_values[$query_param] = $wp_query->get($query_param);
-
-			}
-
-		}
-
-		print_r( $test_values );
-
-	}
 
 	//get all exhibitions from a specific year
 	//https://stackoverflow.com/questions/63870725/filter-custom-post-type-based-on-acf-date-field-value
@@ -101,24 +79,6 @@ function rg2_exhibitions_archive( array|int $exclude = [], array|int $terms = []
 }
 
 
-
-
-/**
- * Builds an exhibitions year archive URL from the archive page's permalink.
- * The year goes before any query string (e.g. ?lang=pt-pt added by WPML), not after it.
- *
- * @param string     $link Permalink of the exhibitions archive page.
- * @param int|string $year Year to link to.
- *
- * @return string Year archive URL, e.g. https://site/exposicoes/2024/?lang=pt-pt.
- */
-function rg_exhibitions_year_link( string $link, int|string $year ): string {
-
-	[$path, $query] = array_pad( explode( '?', $link, 2 ), 2, null );
-
-	return trailingslashit( $path ) . $year . '/' . ( $query !== null ? "?{$query}" : '' );
-
-}
 
 
 //get all different years with exhibitions
@@ -193,7 +153,7 @@ function rg2_exhibitions_years_grid(array $exclude = [], string $link = '' ) :st
 
 		}
 
-		$html_year[] = sprintf('<h3 %s>%s</h3>', plura_attributes(['class' => 'rg-exhibitions-year-title']), $row->year);
+		$html_year[] = sprintf('<h3 %s>%s</h3>', plura_attributes(atts: ['class' => 'rg-exhibitions-year-title']), $row->year);
 
 		$html[] = plura_wp_link(
 			html: implode("\n", $html_year),
@@ -209,14 +169,14 @@ function rg2_exhibitions_years_grid(array $exclude = [], string $link = '' ) :st
 
 	return sprintf(
 		'<div %s>%s</div>',
-		plura_attributes(['class' => 'rg-exhibitions-years']),
+		plura_attributes(atts: ['class' => 'rg-exhibitions-years']),
 		implode("\n", $html)
 	);
 
 }
 
 
-// Filter to modify the query parameters for rg_object posts
+// Filter to modify the query parameters for rg_exhibition posts
 add_filter('plura_wp_posts_query', function (array $query_params, array $args) {
 
 	if ($args['type'] === 'rg_exhibition') {
@@ -343,7 +303,7 @@ function rg2_exhibition_artists( int $exhibitionID ) {
 			'data-label' => __('Artists', 'rg'),
 		];
 
-		return sprintf('<div %s>%s</div>', plura_attributes( $atts ), implode('', $html) );
+		return sprintf('<div %s>%s</div>', plura_attributes(atts: $atts), implode('', $html) );
 
 	}
 
@@ -422,10 +382,10 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 
 			$html[] = sprintf(
 				'<div %s> <div %s>%s</div> <div %s>%s</div> </div>',
-				plura_attributes( $atts ),
-				plura_attributes( ['class' => 'start'] ),
+				plura_attributes(atts: $atts),
+				plura_attributes(atts: ['class' => 'start']),
 				$start,
-				plura_attributes( ['class' => 'end'] ),
+				plura_attributes(atts: ['class' => 'end']),
 				$end
 			);
 
@@ -433,8 +393,8 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 			
 			$html[] = sprintf(
 				'<div %s> <div %s>%s</div> </div>',
-				plura_attributes( $atts ),
-				plura_attributes( ['class' => 'start'] ),
+				plura_attributes(atts: $atts),
+				plura_attributes(atts: ['class' => 'start']),
 				$start
 			);
 
@@ -457,12 +417,12 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 			$html_opening_time = sprintf(
 				'<div %s> <div %s>%s</div> <div %s>%s</div> </div>',
 
-				plura_attributes(['class' => 'start-end']),
+				plura_attributes(atts: ['class' => 'start-end']),
 				
-				plura_attributes(['class' => 'start']),
+				plura_attributes(atts: ['class' => 'start']),
 				$data['opening_time_start'],
 				
-				plura_attributes(['class' => 'end']),
+				plura_attributes(atts: ['class' => 'end']),
 				$data['opening_time_end']
 			);
 
@@ -472,8 +432,8 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 
 		$html[] = sprintf(
 			'<div %s> <div %s>%s</div> %s </div>',
-			plura_attributes( $atts ),
-			plura_attributes( ['class' => 'date'] ),
+			plura_attributes(atts: $atts),
+			plura_attributes(atts: ['class' => 'date']),
 			$date,
 			$html_opening_time
 		);
@@ -486,7 +446,7 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 
 		return sprintf(
 			'<div %s>%s</div>',
-			plura_attributes( $atts ),
+			plura_attributes(atts: $atts),
 			implode('', $html)
 		);
 
@@ -508,9 +468,10 @@ add_shortcode('rg2-exhibition-datetime', function( $args ) {
 
 	if( $id ) {
 
-		$date = filter_var($atts['date'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		// Invalid values fall back to the defaults instead of passing null to the bool params.
+		$date = filter_var($atts['date'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
 
-		$opening = filter_var($atts['opening'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		$opening = filter_var($atts['opening'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
 
 		return rg_exhibition_datetime(id: $id, date: $date, opening: $opening );
 

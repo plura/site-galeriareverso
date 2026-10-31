@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 	//Object Page - Gallery
-	if ( plura_wp_data.type.match(/rg_(object|publication)/) ) {
+	if ( plura_wp_data?.type?.match(/rg_(object|publication)/) ) {
 		const gallery = document.querySelector('.plura-wp-gallery');
 
 		if (gallery) {
