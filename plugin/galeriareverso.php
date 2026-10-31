@@ -48,14 +48,6 @@ function rg_styles_and_scripts()
 
 	$scripts = [
 		...[
-			'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css' => ['handle' => 'swiper'],
-			'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js'  => ['handle' => 'swiper']
-		],
-		...$scripts
-	];
-
-	$scripts = [
-		...[
 			'https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js'            => ['handle' => 'fancyapps-fancybox'],
 			'https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.css'               => ['handle' => 'fancyapps-fancybox'],
 			'https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/panzoom/panzoom.css'                 => ['handle' => 'fancyapps-panzoom'],
@@ -75,7 +67,7 @@ function rg_styles_and_scripts()
 		...$scripts
 	];
 
-	plura_wp_enqueue(scripts: $scripts, cache: false, admin: false);
+	plura_wp_enqueue(scripts: $scripts, admin: false);
 
 	$data = [];
 

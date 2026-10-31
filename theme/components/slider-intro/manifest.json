@@ -1,7 +1,7 @@
 {
 	"html": "index.html",
 	"scripts": {
-		"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.mjs": {
+		"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js": {
 			"handle": "swiper"
 		},
 		"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css": {
