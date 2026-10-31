@@ -82,10 +82,11 @@ function rg2_exhibitions_archive( array|int $exclude = [], array|int $terms = []
 
 	//get all exhibitions from a specific year
 	//https://stackoverflow.com/questions/63870725/filter-custom-post-type-based-on-acf-date-field-value
-	if( $wp_query->get('rg_exhibition_year') ) {
+	// Cast: the var is also accepted from the query string, so it may not be a number.
+	if( $year = (int) get_query_var('rg_exhibition_year') ) {
 
-		$params = [ 'exclude' => $exclude, 'year' => $wp_query->get('rg_exhibition_year')];
-		
+		$params = [ 'exclude' => $exclude, 'year' => $year ];
+
 		return plura_wp_posts(
 			limit: -1,
 			params: $params,
@@ -245,25 +246,15 @@ add_filter('plura_wp_posts_query', function (array $query_params, array $args) {
 
 		if( !empty( $args['params']['year'] ) ) {
 
-			$year = $args['params']['year'];
+			$year = (int) $args['params']['year'];
 
-			array_push( $meta_query,
-
-				[
-					'key'           => 'rg_exhibition_date_start',
-					'compare'       => '>=',
-					'value'         => DateTime::createFromFormat('d/m/Y', "01/01/$year")->format('Y-m-d H:i:s'),
-					'type'          => 'DATETIME',
-				],
-				
-				[
-					'key'           => 'rg_exhibition_date_start',
-					'compare'       => '<=',
-					'value'         => DateTime::createFromFormat('d/m/Y', "31/12/$year")->format('Y-m-d H:i:s'),
-					'type'          => 'DATETIME',
-				]
-
-			);
+			// ACF stores date picker values as Ymd (e.g. 20260315), whatever the return format.
+			$meta_query[] = [
+				'key'     => 'rg_exhibition_date_start',
+				'compare' => 'BETWEEN',
+				'value'   => ["{$year}0101", "{$year}1231"],
+				'type'    => 'NUMERIC',
+			];
 
 		}
 
@@ -324,7 +315,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 //get all artists related to an exhibition
 function rg2_exhibition_artists( int $exhibitionID ) {
 
-	$id = plura_wpml_id( $exhibitionID );
+	$id = plura_wpml_id(id: $exhibitionID);
 
 	if( have_rows('rg_exhibition_artists', $id) ) {
 
@@ -333,6 +324,11 @@ function rg2_exhibition_artists( int $exhibitionID ) {
 		while ( have_rows('rg_exhibition_artists', $id) ): the_row();
 
 			$post = get_sub_field('rg_exhibition_artist');
+
+			// Empty row, or the artist was deleted.
+			if( !$post instanceof WP_Post ) {
+				continue;
+			}
 
 			$html[] = plura_wp_link(
 				html: $post->post_title,
@@ -376,18 +372,35 @@ add_shortcode('rg2-exhibition-artists', function( $args ) {
 //get all date / hours info related to an exhibition
 function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = true ): ?string {
 
-	$id = plura_wpml_id( $id );
+	$id = plura_wpml_id(id: $id);
 
 
 	$data = [];
-	
+
 	foreach( ['date_start', 'date_end', 'opening_date', 'opening_time_start', 'opening_time_end'] as $field ) {
 
 		if( $value = get_field( 'rg_exhibition_' . $field, $id ) ) {
 
 			$data[$field] = $value;
 
-		}		
+		}
+
+	}
+
+	// Dates become timestamps; ones that don't parse are dropped instead of failing below.
+	foreach( ['date_start', 'date_end', 'opening_date'] as $field ) {
+
+		if( isset( $data[$field] ) ) {
+
+			$parsed = DateTime::createFromFormat('d/m/Y', $data[$field]);
+
+			if( $parsed ) {
+				$data[$field] = $parsed->getTimestamp();
+			} else {
+				unset( $data[$field] );
+			}
+
+		}
 
 	}
 
@@ -401,11 +414,11 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 
 		$atts = ['class' => ['start-end', ...$classes] ];
 
-		$start = wp_date( __('j F Y', 'rg'), DateTime::createFromFormat('d/m/Y', $data['date_start'])->getTimestamp() );
+		$start = wp_date( __('j F Y', 'rg'), $data['date_start'] );
 
 		if( isset( $data['date_end'] ) ) {
 
-			$end = wp_date( __('j F Y', 'rg'), DateTime::createFromFormat('d/m/Y', $data['date_end'])->getTimestamp() );
+			$end = wp_date( __('j F Y', 'rg'), $data['date_end'] );
 
 			$html[] = sprintf(
 				'<div %s> <div %s>%s</div> <div %s>%s</div> </div>',
@@ -433,7 +446,7 @@ function rg_exhibition_datetime( int $id, bool $date = true, bool $opening = tru
 
 	if( $opening && isset( $data['opening_date'] ) ) {
 
-		$date = wp_date( __('l, F j, Y', 'rg'), DateTime::createFromFormat('d/m/Y', $data['opening_date'])->getTimestamp() );
+		$date = wp_date( __('l, F j, Y', 'rg'), $data['opening_date'] );
 
 		$html_opening_time = "";
 

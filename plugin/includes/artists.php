@@ -128,8 +128,8 @@ function rg2_artist_exhibitions( int $artistID ):string {
 		'meta_query' => [
 			[
 				'key' => 'rg_exhibition_artists_$_rg_exhibition_artist',
-				'value' => plura_wpml_id( $artistID ),
-				'compare' => 'LIKE'
+				'value' => plura_wpml_id(id: $artistID),
+				'compare' => '=' // LIKE matched partial IDs: artist 12 also matched 112, 123…
 			]
 		]
 	]);

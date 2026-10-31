@@ -61,7 +61,7 @@ function rg_exhibitions_year_rewrite_rules(): array {
 
 	foreach( rg_exhibitions_year_pages() as $page ) {
 
-		$rules["^{$page}/([0-9]+)/?$"] = "index.php?pagename={$page}&rg_exhibition_year=\$matches[1]";
+		$rules["^{$page}/([0-9]{4})/?$"] = "index.php?pagename={$page}&rg_exhibition_year=\$matches[1]";
 
 	}
 

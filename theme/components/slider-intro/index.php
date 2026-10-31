@@ -41,7 +41,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 		if( $context === RG_HOME_SLIDE_CONTEXT ) {
 
 			// Shop slide: inject objects grid instead of standard entry
-			if( plura_wpml_id( $post->ID ) === RG_PAGE_SHOP_ID ) {
+			if( plura_wpml_id(id: $post->ID) === RG_PAGE_SHOP_ID ) {
 
 				return [
 					'featured-image' => $original['featured-image'] ?? null,
@@ -144,7 +144,7 @@ add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $c
 
 	if( in_array( $context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'] ) ) {
 
-		if( $post->ID === RG_PAGE_SHOP_ID ) {
+		if( plura_wpml_id(id: $post->ID) === RG_PAGE_SHOP_ID ) {
 
 			$atts['data-slide-type'] = 'shop';
 
