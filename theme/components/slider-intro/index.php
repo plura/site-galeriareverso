@@ -5,8 +5,9 @@
  * Each slide is a post (the shop page, then exhibitions); the filters below shape what each one outputs.
  */
 
-// Filter contexts: main slides, their thumbs (+ '-thumbs') and the objects grid inside the shop slide.
+// Filter contexts: main slides, their thumbs and the objects grid inside the shop slide.
 define('RG_HOME_SLIDE_CONTEXT', 'rg-theme-slider-intro');
+define('RG_HOME_SLIDE_THUMBS_CONTEXT', RG_HOME_SLIDE_CONTEXT . '-thumbs');
 define('RG_HOME_SLIDE_SHOP_CONTEXT', RG_HOME_SLIDE_CONTEXT . '-shop');
 
 /**
@@ -18,7 +19,7 @@ define('RG_HOME_SLIDE_SHOP_CONTEXT', RG_HOME_SLIDE_CONTEXT . '-shop');
  */
 function rg_slider_intro_context(?string $context): bool {
 
-	return in_array($context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'], true);
+	return in_array($context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_THUMBS_CONTEXT], true);
 
 }
 
@@ -30,13 +31,7 @@ add_shortcode('rg-theme-slider-intro', function( $args ) {
 
 	$atts['thumbs'] = filter_var($atts['thumbs'], FILTER_VALIDATE_BOOLEAN);
 
-	$context = RG_HOME_SLIDE_CONTEXT;
-
-	if( $atts['thumbs'] ) {
-
-		$context .= '-thumbs';
-
-	}
+	$context = $atts['thumbs'] ? RG_HOME_SLIDE_THUMBS_CONTEXT : RG_HOME_SLIDE_CONTEXT;
 
 	$ids = [RG_PAGE_SHOP_ID];
 
@@ -142,13 +137,16 @@ add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $p
 }, 10, 5);
 
 
-// Slide wrapper attributes: data-slide-type (read by init.js and the CSS) and data-title (thumbs tooltip).
+// Slide wrapper attributes: data-slide-type (read by init.js and the CSS), and data-title on thumbs only (tooltip).
 add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $context ) {
 
 	if( rg_slider_intro_context($context) ) {
 
-		// Label for the thumbs' hover tooltip (see style.css)
-		$atts['data-title'] = get_the_title($post);
+		if( $context === RG_HOME_SLIDE_THUMBS_CONTEXT ) {
+
+			$atts['data-title'] = get_the_title($post);
+
+		}
 
 		if( plura_wpml_id(id: $post->ID) === RG_PAGE_SHOP_ID ) {
 
