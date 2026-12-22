@@ -2,6 +2,19 @@
 
 define('RG_HOME_SLIDE_CONTEXT', 'rg-theme-slider-intro');
 
+/**
+ * Whether a plura_wp_* filter context belongs to the intro slider (main slides or thumbs).
+ *
+ * @param string|null $context Filter context.
+ *
+ * @return bool
+ */
+function rg_slider_intro_context(?string $context): bool {
+
+	return in_array($context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'], true);
+
+}
+
 
 add_shortcode('rg-theme-slider-intro', function( $args ) {
 
@@ -34,7 +47,7 @@ add_shortcode('rg-theme-slider-intro', function( $args ) {
 
 add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $context = null, ?int $index = null, array $original = []): array {
 
-	if ( in_array( $context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'] ) && in_array( get_post_type($post), ['rg_exhibition', 'page'] ) ) {
+	if ( rg_slider_intro_context($context) && in_array( get_post_type($post), ['rg_exhibition', 'page'] ) ) {
 
 		$a = [];
 
@@ -70,7 +83,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 
 			if( get_post_type( $post ) === "rg_exhibition" ) {
 
-				$a[] = rg_exhibition_datetime(id: $post->ID, opening: false);
+				$a['datetime'] = rg_exhibition_datetime(id: $post->ID, opening: false);
 
 			}
 
@@ -101,30 +114,26 @@ add_filter('plura_wp_post_meta', function( array $meta, WP_Post $_post, ?string 
 
 add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $post, string $size, array $atts, ?string $context = null ) {  
 
-    if( in_array( $context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'] ) ) {
+	if( !rg_slider_intro_context($context) ) {
 
-		$size = $context === RG_HOME_SLIDE_CONTEXT ? 'full' : 'medium';
+		return $result;
 
-		if( !$result  ) {
+	}
 
-        	return plura_wp_image(attachment: RG_THEME_IMAGE_DEFAULT_ID, size: $size, atts: $atts);
+	// The renderer's default size is 'large'; slides want 'full', thumbs 'medium'.
+	$size = $context === RG_HOME_SLIDE_CONTEXT ? 'full' : 'medium';
 
-		} else if(  $context ===  RG_HOME_SLIDE_CONTEXT . '-thumbs' ) {
-
-			return plura_wp_post_featured_image(post: $post, size: $size);
-
-		}
-
-    }
-
-    return $result;
+	// The nested call is context-less, so this filter doesn't recurse.
+	return $result
+		? plura_wp_post_featured_image(post: $post, size: $size, atts: $atts)
+		: plura_wp_image(attachment: RG_THEME_IMAGE_DEFAULT_ID, size: $size, atts: $atts);
 
 }, 10, 5);
 
 
 add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $context ) {
 
-	if( in_array( $context, [RG_HOME_SLIDE_CONTEXT, RG_HOME_SLIDE_CONTEXT . '-thumbs'] ) ) {
+	if( rg_slider_intro_context($context) ) {
 
 		if( plura_wpml_id(id: $post->ID) === RG_PAGE_SHOP_ID ) {
 
