@@ -53,11 +53,8 @@ swiper_thumbs.controller.control = swiper;
 
 
 // Turn the shop slide's posts into their own nested grid slider
-swiper.slides.forEach(slide => {
-
-	if (slide.dataset.slideType === 'shop') shopSlider(slide.querySelector('.plura-wp-posts[data-type="rg_object"]'));
-
-});
+const shopIndex = swiper.slides.findIndex(slide => slide.dataset.slideType === 'shop');
+const shopSwiper = shopSlider(swiper.slides[shopIndex]?.querySelector('.plura-wp-posts[data-type="rg_object"]'));
 
 
 // Only the intro slide (logo) is animated: plays when active, reverses when left.
@@ -78,6 +75,26 @@ const syncIntro = () => {
 	}
 };
 
-swiper.on('slideChangeTransitionStart', syncIntro);
+// The shop items animate in while the shop slide is active (see style.css); the CSS delay default applies
+const syncShop = () => {
+	if (!shopSwiper) return;
+
+	const active = swiper.realIndex === shopIndex;
+
+	if (active) shopSwiper.el.style.removeProperty('--shop-enter-delay');
+
+	shopSwiper.el.classList.toggle('is-shown', active);
+};
+
+swiper.on('slideChangeTransitionStart', () => {
+	syncIntro();
+	syncShop();
+});
+
+// Once the shop slide is out of sight, rewind its grid to the first page for the next visit
+swiper.on('slideChangeTransitionEnd', () => {
+	if (swiper.realIndex !== shopIndex) shopSwiper?.slideTo(0, 0);
+});
 
 syncIntro();
+syncShop();

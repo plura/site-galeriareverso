@@ -9,23 +9,43 @@ const cssVar = (name, fallback) => {
 	return isNaN(val) ? fallback : val;
 };
 
-// Swiper's grid has no row gap: tag each slide with rg-slider-row-N so the CSS can space rows 2+.
-const adjustRowGap = (swiper) => {
+// Tags every item with its page (data-page), its stagger position within the page (--i) and its
+// row (rg-slider-row-N: Swiper's grid has no row gap, so the CSS spaces rows 2+ from it).
+const tagItems = (swiper) => {
 	const cols  = swiper.params.slidesPerView;
 	const rows  = swiper.params.grid?.rows ?? 1;
 	const group = cols * rows;
 	swiper.slides.forEach((slide, i) => {
 		[...slide.classList].filter(c => c.startsWith('rg-slider-row-')).forEach(c => slide.classList.remove(c));
 		slide.classList.add(`rg-slider-row-${Math.floor((i % group) / cols) + 1}`);
+		slide.style.setProperty('--i', i % group);
+		slide.dataset.page = Math.floor(i / group);
 	});
+};
+
+// Marks the current page's items .is-current; style.css animates items in and out from that.
+// The short delay lets the outgoing page start leaving first (entering the slide uses the CSS default).
+const showPage = (swiper) => {
+	swiper.el.style.setProperty('--shop-enter-delay', '150ms');
+	swiper.slides.forEach(slide => slide.classList.toggle('is-current', Number(slide.dataset.page) === swiper.snapIndex));
+};
+
+const syncPage = (swiper) => {
+	tagItems(swiper);
+	showPage(swiper);
 };
 
 /**
  * @param {HTMLElement|null} postsEl The shop slide's .plura-wp-posts list (null: nothing to do).
+ *
+ * @returns {Swiper|undefined} The grid's Swiper instance.
  */
 export default (postsEl) => {
 
 	if (!postsEl) return;
+
+	// Enables the staggered item animation (items start hidden); without JS the grid just shows
+	postsEl.classList.add('is-anim');
 
 	// Swiper needs .swiper > .swiper-wrapper > .swiper-slide; the plugin only outputs the slides
 	postsEl.classList.add('swiper', 'rg-intro-shop-slider');
@@ -43,7 +63,7 @@ export default (postsEl) => {
 	pagination.classList.add('swiper-pagination');
 	postsEl.appendChild(pagination);
 
-	new Swiper(postsEl, {
+	return new Swiper(postsEl, {
 		grid:          { rows: cssVar('--rg-shop-rows-base', 2), fill: 'row' },
 		slidesPerView: cssVar('--rg-shop-cols-base', 2),
 		slidesPerGroup: cssVar('--rg-shop-cols-base', 2),
@@ -66,8 +86,9 @@ export default (postsEl) => {
 		pagination: { el: '.swiper-pagination', clickable: true },
 		nested: true, // a swipe in the grid doesn't move the hero slider
 		on: {
-			afterInit:  (s) => adjustRowGap(s),
-			breakpoint: (s) => adjustRowGap(s),
+			afterInit:  syncPage,
+			breakpoint: syncPage,
+			slideChangeTransitionStart: showPage,
 		},
 	});
 

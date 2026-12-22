@@ -152,6 +152,27 @@ body {
 	z-index: 1;
 }
 
+/* Staggered items: hidden unless the shop slide is active (.is-shown) and the item is on the current page
+   (.is-current); leaving a state drops the item down, entering rises it. --i staggers by position. */
+.rg-intro-shop-slider.is-anim .swiper-slide {
+	opacity: 0;
+	transition: opacity .5s ease-out, translate .5s ease-out;
+	transition-delay: calc(var(--i, 0) * 60ms);
+	translate: 0 40px;
+}
+
+.rg-intro-shop-slider.is-anim.is-shown .swiper-slide.is-current {
+	opacity: 1;
+	transition-delay: calc(var(--shop-enter-delay, 700ms) + var(--i, 0) * 60ms);
+	translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rg-intro-shop-slider.is-anim .swiper-slide {
+		transition: none;
+	}
+}
+
 .rg-intro-shop-slider .swiper-pagination {
 	bottom: -30px;
 }
