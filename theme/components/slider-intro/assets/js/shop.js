@@ -1,8 +1,15 @@
+/**
+ * Shop slide: turns the objects list into a nested Swiper grid. Columns, rows and gaps come from the
+ * --rg-shop-* variables in style.css, so layout is tuned there, not here.
+ */
+
+// Reads a numeric CSS variable from :root, with a fallback.
 const cssVar = (name, fallback) => {
 	const val = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
 	return isNaN(val) ? fallback : val;
 };
 
+// Swiper's grid has no row gap: tag each slide with rg-slider-row-N so the CSS can space rows 2+.
 const adjustRowGap = (swiper) => {
 	const cols  = swiper.params.slidesPerView;
 	const rows  = swiper.params.grid?.rows ?? 1;
@@ -13,10 +20,14 @@ const adjustRowGap = (swiper) => {
 	});
 };
 
+/**
+ * @param {HTMLElement|null} postsEl The shop slide's .plura-wp-posts list (null: nothing to do).
+ */
 export default (postsEl) => {
 
 	if (!postsEl) return;
 
+	// Swiper needs .swiper > .swiper-wrapper > .swiper-slide; the plugin only outputs the slides
 	postsEl.classList.add('swiper', 'rg-intro-shop-slider');
 
 	[...postsEl.querySelectorAll(':scope > .plura-wp-post')].forEach(post => {
@@ -53,7 +64,7 @@ export default (postsEl) => {
 			},
 		},
 		pagination: { el: '.swiper-pagination', clickable: true },
-		nested: true,
+		nested: true, // a swipe in the grid doesn't move the hero slider
 		on: {
 			afterInit:  (s) => adjustRowGap(s),
 			breakpoint: (s) => adjustRowGap(s),

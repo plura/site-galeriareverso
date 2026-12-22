@@ -1,14 +1,22 @@
+/**
+ * Homepage intro slider: a Swiper hero with a synced thumbnail strip, a shop-grid slide and an
+ * animated logo slide. Slides are rendered by index.php; this adds the Swiper classes and behaviour.
+ */
+
 import animateIntro from './animations/intro.js';
 import shopSlider from './shop.js';
 
+// Sets data-* attributes on an element, if it exists.
 const setatts = (el, params) => Object.entries(params).forEach(([key, value]) => el?.setAttribute(`data-${key}`, value));
 
 const slides = document.querySelectorAll('.rg-intro-slider .swiper-wrapper > :is(.swiper-slide, .plura-wp-post)');
 const thumbs = document.querySelectorAll('.rg-intro-slider-thumbs .swiper-wrapper > :is(.swiper-slide, .plura-wp-post)');
 
+// The intro slide is static HTML, the rest are plugin posts: both need Swiper's slide class.
 slides.forEach(slide => slide.classList.add('swiper-slide', 'rg-intro-slide'));
 thumbs.forEach(thumb => thumb.classList.add('swiper-slide'));
 
+// Parallax depth per layer: the title moves most, breadcrumbs least
 slides.forEach(slide => {
 
 	setatts(slide.querySelector('.plura-wp-title'), { 'swiper-parallax': -400 });
@@ -39,10 +47,12 @@ const swiper_thumbs = new Swiper('.rg-intro-slider-thumbs', {
 });
 
 
+// Two-way sync: moving either slider moves the other
 swiper.controller.control = swiper_thumbs;
 swiper_thumbs.controller.control = swiper;
 
 
+// Turn the shop slide's posts into their own nested grid slider
 swiper.slides.forEach(slide => {
 
 	if (slide.dataset.slideType === 'shop') shopSlider(slide.querySelector('.plura-wp-posts[data-type="rg_object"]'));

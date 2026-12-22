@@ -8,9 +8,9 @@
 	--rg-intro-slider-thumb-ratio: calc(2/3); /* 2:3 */
 	--rg-intro-slider-thumb-ratio-inverse: calc(1 / var(--rg-intro-slider-thumb-ratio));
 
-	/* Shop grid */
 	--rg-intro-nav-size: 36px;
 
+	/* Shop grid per breakpoint (base, 768, 1200): read by shop.js, so changing them here changes the Swiper config too */
 	--rg-shop-cols-base: 2;  --rg-shop-rows-base: 3;  --rg-shop-space-x-base: 20px;  --rg-shop-space-y-base: 6px;
 	--rg-shop-cols-768:  3;  --rg-shop-rows-768:  3;  --rg-shop-space-x-768:  20px;  --rg-shop-space-y-768:  40px;
 	--rg-shop-cols-1200: 4;  --rg-shop-rows-1200: 2;  --rg-shop-space-x-1200: 60px;  --rg-shop-space-y-1200: 20px;
@@ -52,7 +52,7 @@ body {
 }
 
 
-/* Overlay + bg image shared positioning */
+/* Dark overlay and background image: both fill the slide */
 .rg-intro-slider .rg-intro-slide::before,
 .rg-intro-slider .rg-intro-slide > .plura-wp-image {
 	height: 100%;
@@ -171,7 +171,7 @@ body {
 .rg-intro-slider .rg-intro-slide[data-slide-type="shop"] .plura-wp-posts[data-type="rg_object"] {
 
 	& .plura-wp-post:not(.rg-slider-row-1) {
-		margin-top: var(--rg-shop-row-gap) !important;
+		margin-top: var(--rg-shop-row-gap) !important; /* beats Swiper's inline margin */
 	}
 
 	& .plura-wp-post {
@@ -246,5 +246,5 @@ body {
 
 .rg-intro-slider-thumbs .swiper-slide:not(.swiper-slide-active) {
 	cursor: pointer;
-	width: var(--rg-intro-slider-thumb-height) !important;
+	width: var(--rg-intro-slider-thumb-height) !important; /* beats Swiper's inline width */
 }

@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Homepage intro slider: server side. Loaded by plura_wp_component() before index.html is rendered.
+ * Each slide is a post (the shop page, then exhibitions); the filters below shape what each one outputs.
+ */
+
+// Filter contexts: main slides, their thumbs (+ '-thumbs') and the objects grid inside the shop slide.
 define('RG_HOME_SLIDE_CONTEXT', 'rg-theme-slider-intro');
 define('RG_HOME_SLIDE_SHOP_CONTEXT', RG_HOME_SLIDE_CONTEXT . '-shop');
 
@@ -17,6 +23,7 @@ function rg_slider_intro_context(?string $context): bool {
 }
 
 
+// [rg-theme-slider-intro thumbs=0|1]: the slides, or with thumbs=1 the matching thumbnail strip.
 add_shortcode('rg-theme-slider-intro', function( $args ) {
 
 	$atts = shortcode_atts(['thumbs' => false], $args);
@@ -35,10 +42,10 @@ add_shortcode('rg-theme-slider-intro', function( $args ) {
 
 	return implode('', [
 
-		//individual pages: shop
+		// Shop page first
 		plura_wp_posts(type: 'page', ids: $ids, context: $context, wrap: 0, link: -1),
 
-		//exhibitions
+		// Then the exhibitions in term 14 of rg_exhibitions_category
 		plura_wp_posts(type: 'rg_exhibition', terms: 14, taxonomy: "rg_exhibitions_category", context: $context, wrap: 0, link: -1),
 
 	]);
@@ -46,6 +53,7 @@ add_shortcode('rg-theme-slider-intro', function( $args ) {
 } );
 
 
+// Slide content: which parts of each post to render (the plugin default has more than a slide needs).
 add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $context = null, ?int $index = null, array $original = []): array {
 
 	if ( rg_slider_intro_context($context) && in_array( get_post_type($post), ['rg_exhibition', 'page'] ) ) {
@@ -102,6 +110,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 }, 10, 5);
 
 
+// Shop grid items show only these meta fields.
 add_filter('plura_wp_post_meta', function( array $meta, WP_Post $_post, ?string $context ): array {
 
 	if( $context === RG_HOME_SLIDE_SHOP_CONTEXT ) {
@@ -113,6 +122,7 @@ add_filter('plura_wp_post_meta', function( array $meta, WP_Post $_post, ?string 
 }, 10, 3);
 
 
+// Image size per context, plus the default image for posts without a featured one.
 add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $post, string $size, array $atts, ?string $context = null ) {  
 
 	if( !rg_slider_intro_context($context) && $context !== RG_HOME_SLIDE_SHOP_CONTEXT ) {
@@ -132,6 +142,7 @@ add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $p
 }, 10, 5);
 
 
+// data-slide-type on each slide wrapper: read by init.js and the CSS to tell shop/exhibition slides apart.
 add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $context ) {
 
 	if( rg_slider_intro_context($context) ) {

@@ -1,3 +1,9 @@
+/**
+ * Logo reveal for the intro slide: the square scales in, then the letters rise in sequence.
+ * Targets the ids inside the inlined logo SVG (index.html's #rg-logo, inlined by the plugin).
+ *
+ * @param {gsap.core.Timeline} tl Paused timeline to add the tweens to.
+ */
 export default (tl) => {
 
 	tl.from("#rg-logo-square", {
