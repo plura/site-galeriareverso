@@ -36,7 +36,7 @@ export default (postsEl) => {
 		grid:          { rows: cssVar('--rg-shop-rows-base', 2), fill: 'row' },
 		slidesPerView: cssVar('--rg-shop-cols-base', 2),
 		slidesPerGroup: cssVar('--rg-shop-cols-base', 2),
-		spaceBetween:  cssVar('--rg-shop-space-x-base', 12),
+		spaceBetween:  cssVar('--rg-shop-space-x-base', 20),
 		speed: 800,
 		breakpoints: {
 			768:  {

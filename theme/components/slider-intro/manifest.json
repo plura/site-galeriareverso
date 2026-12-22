@@ -1,10 +1,10 @@
 {
 	"html": "index.html",
 	"scripts": {
-		"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js": {
+		"https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js": {
 			"handle": "swiper"
 		},
-		"https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css": {
+		"https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css": {
 			"handle": "swiper"
 		},
 		"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js": {

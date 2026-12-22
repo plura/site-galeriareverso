@@ -6,9 +6,10 @@ const setatts = (el, params) => Object.entries(params).forEach(([key, value]) =>
 const slides = document.querySelectorAll('.rg-intro-slider .swiper-wrapper > :is(.swiper-slide, .plura-wp-post)');
 const thumbs = document.querySelectorAll('.rg-intro-slider-thumbs .swiper-wrapper > :is(.swiper-slide, .plura-wp-post)');
 
-[...slides, ...thumbs].forEach(element => element.classList.add(...['swiper-slide', 'rg-intro-slide']));
+slides.forEach(slide => slide.classList.add('swiper-slide', 'rg-intro-slide'));
+thumbs.forEach(thumb => thumb.classList.add('swiper-slide'));
 
-[...slides].forEach(slide => {
+slides.forEach(slide => {
 
 	setatts(slide.querySelector('.plura-wp-title'), { 'swiper-parallax': -400 });
 	setatts(slide.querySelector('.rg-datetime'), { 'swiper-parallax': -200 });
@@ -18,6 +19,7 @@ const thumbs = document.querySelectorAll('.rg-intro-slider-thumbs .swiper-wrappe
 
 
 const swiper = new Swiper('.rg-intro-slider', {
+	a11y: true,
 	navigation: {
 		nextEl: '.rg-intro-slider-next',
 		prevEl: '.rg-intro-slider-prev',
@@ -41,41 +43,31 @@ swiper.controller.control = swiper_thumbs;
 swiper_thumbs.controller.control = swiper;
 
 
-const timelines = [];
+swiper.slides.forEach(slide => {
 
-swiper.slides.forEach((slide, index) => {
-	const type = slide.dataset.slideType;
+	if (slide.dataset.slideType === 'shop') shopSlider(slide.querySelector('.plura-wp-posts[data-type="rg_object"]'));
 
-	// Per-slide setup
-	if (type === 'shop') shopSlider(slide.querySelector('.plura-wp-posts[data-type="rg_object"]'));
-
-	// GSAP timeline
-	const tl = gsap.timeline({
-		paused: true,
-		defaults: { ease: "power2.out", duration: 0.6 }
-	});
-
-	if (type === 'intro') animateIntro(tl);
-
-	timelines[index] = tl;
 });
 
 
-const playTimelineForSlide = (activeIndex) => {
-	timelines.forEach((tl, i) => {
-		if (i === activeIndex) {
-			tl.play();
-		} else {
-			if (tl.progress() > 0 && !tl.reversed()) {
-				tl.reverse();
-			}
-		}
-	});
+// Only the intro slide (logo) is animated: plays when active, reverses when left.
+const introIndex = swiper.slides.findIndex(slide => slide.dataset.slideType === 'intro');
+
+const introTl = gsap.timeline({
+	paused: true,
+	defaults: { ease: "power2.out", duration: 0.6 }
+});
+
+animateIntro(introTl);
+
+const syncIntro = () => {
+	if (swiper.realIndex === introIndex) {
+		introTl.play();
+	} else if (introTl.progress() > 0 && !introTl.reversed()) {
+		introTl.reverse();
+	}
 };
 
+swiper.on('slideChangeTransitionStart', syncIntro);
 
-swiper.on('slideChangeTransitionStart', () => {
-	playTimelineForSlide(swiper.realIndex);
-});
-
-timelines[swiper.realIndex]?.play();
+syncIntro();

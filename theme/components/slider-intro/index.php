@@ -1,6 +1,7 @@
 <?php
 
 define('RG_HOME_SLIDE_CONTEXT', 'rg-theme-slider-intro');
+define('RG_HOME_SLIDE_SHOP_CONTEXT', RG_HOME_SLIDE_CONTEXT . '-shop');
 
 /**
  * Whether a plura_wp_* filter context belongs to the intro slider (main slides or thumbs).
@@ -64,7 +65,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 						params: ['shop' => true],
 						rand: true,
 						limit: 24,
-						context: 'rg-theme-slider-intro-shop',
+						context: RG_HOME_SLIDE_SHOP_CONTEXT,
 						link: -1,
 						wrap: true
 					),
@@ -103,7 +104,7 @@ add_filter('plura_wp_post', function (array $entry, WP_Post $post, ?string $cont
 
 add_filter('plura_wp_post_meta', function( array $meta, WP_Post $_post, ?string $context ): array {
 
-	if( $context === 'rg-theme-slider-intro-shop' ) {
+	if( $context === RG_HOME_SLIDE_SHOP_CONTEXT ) {
 		return array_intersect_key( $meta, array_flip(['title', 'type', 'artist', 'price', 'value']) );
 	}
 
@@ -114,13 +115,13 @@ add_filter('plura_wp_post_meta', function( array $meta, WP_Post $_post, ?string 
 
 add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $post, string $size, array $atts, ?string $context = null ) {  
 
-	if( !rg_slider_intro_context($context) ) {
+	if( !rg_slider_intro_context($context) && $context !== RG_HOME_SLIDE_SHOP_CONTEXT ) {
 
 		return $result;
 
 	}
 
-	// The renderer's default size is 'large'; slides want 'full', thumbs 'medium'.
+	// The renderer's default size is 'large'; slides want 'full', thumbs and the small shop grid 'medium'.
 	$size = $context === RG_HOME_SLIDE_CONTEXT ? 'full' : 'medium';
 
 	// The nested call is context-less, so this filter doesn't recurse.
