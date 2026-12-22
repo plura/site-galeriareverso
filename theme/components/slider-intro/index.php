@@ -144,7 +144,8 @@ add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $c
 
 		if( $context === RG_HOME_SLIDE_THUMBS_CONTEXT ) {
 
-			$atts['data-title'] = get_the_title($post);
+			// get_the_title() returns entities (&#8211;) and plura_attributes() escapes again, so decode first
+			$atts['data-title'] = html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8');
 
 		}
 
