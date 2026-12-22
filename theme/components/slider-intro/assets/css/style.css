@@ -248,12 +248,15 @@ body {
 /* Title tooltip above the thumb, from data-title; hover devices only (on touch the tapped slide shows its title) */
 @media (hover: hover) {
 	.rg-intro-slider-thumbs .swiper-slide[data-title]::after {
-		background-color: var(--rg-globals-theme-colors-color1);
+		background-color: var(--rg-globals-theme-colors-text);
 		border-radius: var(--rg-globals-theme-border-radius-sm);
 		bottom: calc(100% + 10px);
 		color: white;
 		content: attr(data-title);
+		font-size: var(--rg-globals-theme-fonts-size-body-xs);
+		font-weight: var(--rg-globals-theme-fonts-weight-bold);
 		left: 50%;
+		line-height: var(--rg-globals-theme-fonts-line-height-body);
 		max-width: 240px;
 		opacity: 0;
 		overflow: hidden;
