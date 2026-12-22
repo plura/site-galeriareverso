@@ -142,10 +142,13 @@ add_filter('plura_wp_post_featured_image', function( ?string $result, WP_Post $p
 }, 10, 5);
 
 
-// data-slide-type on each slide wrapper: read by init.js and the CSS to tell shop/exhibition slides apart.
+// Slide wrapper attributes: data-slide-type (read by init.js and the CSS) and data-title (thumbs tooltip).
 add_filter('plura_wp_post_atts', function(array $atts, WP_Post $post, ?string $context ) {
 
 	if( rg_slider_intro_context($context) ) {
+
+		// Label for the thumbs' hover tooltip (see style.css)
+		$atts['data-title'] = get_the_title($post);
 
 		if( plura_wpml_id(id: $post->ID) === RG_PAGE_SHOP_ID ) {
 
