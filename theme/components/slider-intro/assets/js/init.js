@@ -86,7 +86,9 @@ const syncShop = () => {
 	shopSwiper.el.classList.toggle('is-shown', active);
 };
 
-swiper.on('slideChangeTransitionStart', () => {
+// realIndexChange, not slideChangeTransitionStart: when a thumb click drives this slider through the
+// controller, the latter fires while realIndex is still the previous slide.
+swiper.on('realIndexChange', () => {
 	syncIntro();
 	syncShop();
 });
